@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKKN Assistant 2026 - Trợ lý Sáng kiến Giáo dục Đắk Lắk</title>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/index.css">
+</head>
+<body class="dark-theme">
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-logo">
+        <span class="logo-icon">🎓</span>
+        <div class="logo-text">
+          <h1>SKKN Assistant 2026</h1>
+          <p>Sở GD&ĐT Đắk Lắk • Quyết định 658/QĐ-SGDĐT</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <!-- Model indicator & selector -->
+        <div class="model-badge" id="current-model-badge">
+          <span class="indicator-dot online"></span>
+          <span id="display-model-name">gemini-3-flash-preview</span>
+        </div>
+
+        <!-- Settings Trigger with Red Prompt -->
+        <div class="settings-trigger-wrapper">
+          <a href="https://aistudio.google.com/api-keys" target="_blank" class="get-key-link" id="get-key-prompt">Lấy API key để sử dụng app</a>
+          <button class="btn btn-settings" id="btn-open-settings" title="Cài đặt API Key & Model">
+            <span class="btn-icon">⚙️</span>
+            <span>Cài đặt</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <div class="app-layout">
+      <!-- Sidebar Navigation -->
+      <aside class="app-sidebar">
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-tab="tab-evaluator">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Đánh giá SKKN</span>
+          </button>
+          <button class="nav-item" data-tab="tab-writer">
+            <span class="nav-icon">✍️</span>
+            <span class="nav-label">Hỗ trợ viết & sửa</span>
+          </button>
+          <button class="nav-item" data-tab="tab-summarizer">
+            <span class="nav-icon">📝</span>
+            <span class="nav-label">Tóm tắt & Xuất bản</span>
+          </button>
+          <button class="nav-item" data-tab="tab-wiki">
+            <span class="nav-icon">📜</span>
+            <span class="nav-label">Quy chế & Tiêu chuẩn</span>
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <p>Phiên bản 1.0.0 (Vite SPA)</p>
+          <p>© 2026 Ngành Giáo dục Đắk Lắk</p>
+        </div>
+      </aside>
+
+      <!-- Tab Content Area -->
+      <main class="app-main">
+        
+        <!-- Tab 1: Evaluator -->
+        <section id="tab-evaluator" class="tab-pane active">
+          <div class="pane-header">
+            <h2>Đánh giá & Chấm điểm Sáng kiến</h2>
+            <p>Phân tích sáng kiến kinh nghiệm theo chuẩn 100 điểm dựa trên quy chế của Sở GD&ĐT Đắk Lắk.</p>
+          </div>
+
+          <div class="pane-body">
+            <form id="evaluator-form" class="editor-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="eval-title">Tên sáng kiến / Giải pháp</label>
+                  <input type="text" id="eval-title" placeholder="Nhập tên đề tài sáng kiến kinh nghiệm..." required>
+                </div>
+                <div class="form-group col-short">
+                  <label for="eval-field">Lĩnh vực áp dụng</label>
+                  <select id="eval-field" required>
+                    <option value="" disabled selected>Chọn lĩnh vực...</option>
+                    <option value="Quản lý">Quản lý giáo dục</option>
+                    <option value="Toán">Toán học</option>
+                    <option value="Ngữ văn">Ngữ văn</option>
+                    <option value="Vật lý">Vật lý</option>
+                    <option value="Hóa học">Hóa học</option>
+                    <option value="Tin học">Tin học</option>
+                    <option value="Tiếng Anh">Tiếng Anh</option>
+                    <option value="Sinh học">Sinh học</option>
+                    <option value="Lịch sử">Lịch sử</option>
+                    <option value="Địa lý">Địa lý</option>
+                    <option value="Tiểu học">Giáo dục Tiểu học</option>
+                    <option value="Mầm non">Giáo dục Mầm non</option>
+                    <option value="Khác">Lĩnh vực khác...</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="eval-content">Nội dung Sáng kiến (Dán toàn bộ hoặc các phần chính của sáng kiến)</label>
+                <div class="textarea-container">
+                  <textarea id="eval-content" placeholder="Dán nội dung sáng kiến kinh nghiệm của bạn vào đây (bao gồm phần mở đầu, thực trạng, giải pháp, hiệu quả...) để AI phân tích chi tiết..." required></textarea>
+                  <div class="word-counter"><span id="eval-word-count">0</span> từ • <span id="eval-char-count">0</span> ký tự</div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-large btn-glow" id="btn-run-eval">
+                <span class="btn-icon">⚡</span>
+                <span>Bắt đầu Đánh giá Sáng kiến</span>
+              </button>
+            </form>
+
+            <!-- Loading progress state -->
+            <div class="eval-loading-card hidden" id="eval-loading">
+              <div class="loader-spinner"></div>
+              <h3>Đang phân tích sáng kiến của bạn...</h3>
+              <p class="loading-sub">Quá trình này có thể mất 1-2 phút tùy thuộc vào độ dài tài liệu.</p>
+              
+              <div class="progress-steps">
+                <div class="progress-step" id="step-model">
+                  <span class="step-icon">🤖</span>
+                  <span class="step-name">Khởi tạo AI Model...</span>
+                  <span class="step-status">Đang chờ</span>
+                </div>
+                <div class="progress-step" id="step-std1">
+                  <span class="step-icon">1️⃣</span>
+                  <span class="step-name">Tiêu chuẩn 1: Tính khoa học, sư phạm (Max 20đ)</span>
+                  <span class="step-status">Đang chờ</span>
+                </div>
+                <div class="progress-step" id="step-std2">
+                  <span class="step-icon">2️⃣</span>
+                  <span class="step-name">Tiêu chuẩn 2: Tính mới, tính sáng tạo (Max 50đ)</span>
+                  <span class="step-status">Đang chờ</span>
+                </div>
+                <div class="progress-step" id="step-std3">
+                  <span class="step-icon">3️⃣</span>
+                  <span class="step-name">Tiêu chuẩn 3: Tính hiệu quả, thực tiễn (Max 30đ)</span>
+                  <span class="step-status">Đang chờ</span>
+                </div>
+                <div class="progress-step" id="step-finish">
+                  <span class="step-icon">🏆</span>
+                  <span class="step-name">Tổng hợp điểm số và xếp loại</span>
+                  <span class="step-status">Đang chờ</span>
+                </div>
+              </div>
+
+              <div class="error-console hidden" id="eval-error-console">
+                <div class="error-title">⚠️ Lỗi hệ thống:</div>
+                <div class="error-msg" id="eval-error-message"></div>
+                <p>Hệ thống tự động thử lại với model dự phòng tiếp theo hoặc vui lòng kiểm tra API Key trong phần Cài đặt.</p>
+              </div>
+            </div>
+
+            <!-- Report Result Dashboard -->
+            <div class="eval-result-card hidden" id="eval-result">
+              <div class="result-header">
+                <div class="result-title-group">
+                  <span class="result-badge-icon">📊</span>
+                  <div>
+                    <h3>Kết quả đánh giá sáng kiến</h3>
+                    <h4 id="result-skkn-title">Tên sáng kiến kinh nghiệm</h4>
+                  </div>
+                </div>
+                <div class="result-grade-group">
+                  <div class="score-circle-wrapper">
+                    <svg class="progress-ring" width="100" height="100">
+                      <circle class="progress-ring-circle-bg" stroke="#1e293b" stroke-width="8" fill="transparent" r="42" cx="50" cy="50"/>
+                      <circle class="progress-ring-circle" id="result-score-ring" stroke="var(--primary-glow)" stroke-width="8" stroke-dasharray="263.89" stroke-dashoffset="263.89" stroke-linecap="round" fill="transparent" r="42" cx="50" cy="50"/>
+                    </svg>
+                    <div class="score-circle-text">
+                      <span id="result-total-score">0</span>
+                      <span class="score-max">/100</span>
+                    </div>
+                  </div>
+                  <div class="grade-badge" id="result-grade-badge">Loại A</div>
+                </div>
+              </div>
+
+              <div class="result-grid">
+                <!-- Detailed Scores Chart / Cards -->
+                <div class="result-col score-breakdown-panel">
+                  <h3>Chi tiết điểm số theo Tiêu chuẩn</h3>
+                  
+                  <div class="std-score-item">
+                    <div class="std-score-header">
+                      <span>Tiêu chuẩn 1: Tính khoa học, sư phạm</span>
+                      <span class="score-val"><strong id="score-std1">0</strong>/20 đ</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                      <div class="progress-bar-fill progress-std1" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <div class="std-score-item">
+                    <div class="std-score-header">
+                      <span>Tiêu chuẩn 2: Tính mới, tính sáng tạo</span>
+                      <span class="score-val"><strong id="score-std2">0</strong>/50 đ</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                      <div class="progress-bar-fill progress-std2" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <div class="std-score-item">
+                    <div class="std-score-header">
+                      <span>Tiêu chuẩn 3: Tính hiệu quả, thực tiễn</span>
+                      <span class="score-val"><strong id="score-std3">0</strong>/30 đ</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                      <div class="progress-bar-fill progress-std3" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <div class="improvements-card">
+                    <h4>💡 Khuyến nghị cải tiến để đạt điểm cao hơn:</h4>
+                    <ul class="improvements-list" id="result-improvements">
+                      <li>Đang tải các gợi ý...</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Written Assessment / Comment -->
+                <div class="result-col comment-panel">
+                  <h3>Nhận xét chi tiết của Giám khảo AI</h3>
+                  <div class="comment-content markdown-body" id="result-comments">
+                    Nhận xét chung và chi tiết cho từng tiêu chí sẽ hiển thị ở đây.
+                  </div>
+                </div>
+              </div>
+
+              <div class="result-footer-actions">
+                <button class="btn btn-secondary" id="btn-scroll-to-summarizer">
+                  <span>📝</span>
+                  <span>Tạo Tóm tắt & Xuất bản (Mẫu 2)</span>
+                </button>
+                <button class="btn btn-outline" id="btn-re-eval">
+                  <span>🔄</span>
+                  <span>Đánh giá lại</span>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Tab 2: Writer -->
+        <section id="tab-writer" class="tab-pane">
+          <div class="pane-header">
+            <h2>Hỗ trợ Viết & Phát triển Sáng kiến</h2>
+            <p>Trợ lý AI giúp bạn lập dàn ý, cấu trúc tài liệu theo đúng Phụ lục 1 và viết nháp các phần một cách chuẩn xác.</p>
+          </div>
+
+          <div class="pane-body">
+            <div class="writer-grid">
+              <!-- Writer Input -->
+              <div class="writer-col inputs-panel">
+                <div class="form-group">
+                  <label for="write-topic">Ý tưởng chính hoặc Đề tài sáng kiến</label>
+                  <input type="text" id="write-topic" placeholder="Ví dụ: Đổi mới phương pháp dạy học Hình học 10 bằng Geogebra...">
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="write-field">Lĩnh vực</label>
+                    <select id="write-field">
+                      <option value="Quản lý">Quản lý giáo dục</option>
+                      <option value="Toán">Toán học</option>
+                      <option value="Ngữ văn">Ngữ văn</option>
+                      <option value="Vật lý">Vật lý</option>
+                      <option value="Hóa học">Hóa học</option>
+                      <option value="Tin học" selected>Tin học</option>
+                      <option value="Tiếng Anh">Tiếng Anh</option>
+                      <option value="Khác">Lĩnh vực khác...</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="write-section">Phần cần viết</label>
+                    <select id="write-section">
+                      <option value="all_outline">Dàn ý chi tiết (Phần I, II, III)</option>
+                      <option value="intro">Phần I: Mở đầu (Lý do, Mục tiêu, Đối tượng...)</option>
+                      <option value="basis">Phần II.1: Cơ sở lý luận</option>
+                      <option value="state">Phần II.2: Thực trạng vấn đề</option>
+                      <option value="solutions">Phần II.3: Các giải pháp cụ thể</option>
+                      <option value="results">Phần II.4: Kết quả khảo nghiệm</option>
+                      <option value="conclusion">Phần III: Kết luận & Kiến nghị</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="write-detail">Yêu cầu bổ sung hoặc Bối cảnh thực tế tại đơn vị</label>
+                  <textarea id="write-detail" class="short-textarea" placeholder="Nhập các dữ liệu thực tế như: học sinh còn yếu phần nào, giải pháp của bạn cải thiện ra sao, kết quả đạt được như thế nào... để AI viết sát thực tế nhất..."></textarea>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="write-tone">Giọng điệu văn phong</label>
+                    <select id="write-tone">
+                      <option value="Sư phạm, chuẩn mực">Sư phạm, chuẩn mực</option>
+                      <option value="Phân tích, nghiên cứu khoa học">Phân tích, nghiên cứu khoa học</option>
+                      <option value="Thực tiễn, thuyết phục">Thực tiễn, thuyết phục</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="write-length">Độ dài ước lượng</label>
+                    <select id="write-length">
+                      <option value="Ngắn gọn, súc tích">Ngắn gọn, súc tích</option>
+                      <option value="Chi tiết, đầy đủ">Chi tiết, đầy đủ</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button class="btn btn-primary btn-glow" id="btn-generate-write">
+                  <span>✍️</span>
+                  <span>Phát triển Nội dung</span>
+                </button>
+              </div>
+
+              <!-- Writer Output -->
+              <div class="writer-col output-panel">
+                <div class="panel-header-sub">
+                  <h3>Nội dung bản nháp được tạo</h3>
+                  <div class="action-badges">
+                    <button class="btn btn-mini" id="btn-copy-draft" title="Sao chép nội dung">📋 Sao chép</button>
+                    <button class="btn btn-mini btn-success" id="btn-export-docx-draft" title="Xuất ra file Word .docx">📥 Tải Word (.docx)</button>
+                  </div>
+                </div>
+                <div class="draft-display-box" id="draft-result-box">
+                  <p class="placeholder-text">Nhập ý tưởng và click "Phát triển Nội dung" để AI bắt đầu viết nháp sáng kiến...</p>
+                </div>
+                <div class="writer-error-box hidden" id="writer-error">
+                  <span class="error-text">Lỗi: </span><span id="writer-error-msg"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: Summarizer -->
+        <section id="tab-summarizer" class="tab-pane">
+          <div class="pane-header">
+            <h2>Tóm tắt & Xuất bản Sáng kiến</h2>
+            <p>Trích xuất thông tin tóm tắt chuẩn theo **Mẫu 2 (Phụ lục 3)** và tự động thiết kế slide thuyết trình bảo vệ sáng kiến.</p>
+          </div>
+
+          <div class="pane-body">
+            <div class="summarizer-layout">
+              <div class="summarizer-input-card">
+                <h3>Trích xuất Mẫu 2 & Slide PowerPoint</h3>
+                <p class="sub">Nhập hoặc dán văn bản sáng kiến đầy đủ vào đây để AI phân tích và lập bảng tóm tắt cùng Slide thuyết trình.</p>
+                
+                <form id="summary-form">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="sum-author">Họ và tên Tác giả</label>
+                      <input type="text" id="sum-author" placeholder="Ví dụ: Nguyễn Văn A" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="sum-job">Chức vụ</label>
+                      <input type="text" id="sum-job" placeholder="Ví dụ: Giáo viên" required>
+                    </div>
+                    <div class="form-group">
+                      <label for="sum-unit">Đơn vị công tác</label>
+                      <input type="text" id="sum-unit" placeholder="Ví dụ: Trường THPT Phan Bội Châu" required>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="sum-content">Nội dung sáng kiến đầy đủ</label>
+                    <textarea id="sum-content" class="medium-textarea" placeholder="Dán nội dung sáng kiến để trích xuất..." required></textarea>
+                  </div>
+
+                  <div class="btn-group-row">
+                    <button type="submit" class="btn btn-primary" id="btn-run-summary">
+                      <span>📊</span>
+                      <span>Trích xuất Tóm tắt & Slide</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Loading Indicator -->
+              <div class="eval-loading-card hidden" id="sum-loading">
+                <div class="loader-spinner"></div>
+                <h3>Đang xử lý thông tin tóm tắt và slide...</h3>
+                <div class="error-console hidden" id="sum-error-console">
+                  <div class="error-title">⚠️ Lỗi:</div>
+                  <div class="error-msg" id="sum-error-message"></div>
+                </div>
+              </div>
+
+              <!-- Results Area -->
+              <div class="summarizer-results hidden" id="summarizer-results-panel">
+                <div class="results-header">
+                  <h3>Kết quả trích xuất tóm tắt (Mẫu 2)</h3>
+                  <div class="actions">
+                    <button class="btn btn-success" id="btn-download-docx-sum">
+                      <span>📥</span>
+                      <span>Tải Mẫu 2 (.docx)</span>
+                    </button>
+                    <button class="btn btn-primary btn-glow" id="btn-download-pptx-slides">
+                      <span>📊</span>
+                      <span>Tải Slide Bảo vệ (.pptx)</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table-mau2">
+                    <thead>
+                      <tr>
+                        <th style="width: 5%">TT</th>
+                        <th style="width: 20%">Tên sáng kiến/ giải pháp</th>
+                        <th style="width: 15%">Tác giả</th>
+                        <th style="width: 45%">Tóm tắt sáng kiến (Lĩnh vực, giải pháp, phạm vi, thời điểm, hiệu quả)</th>
+                        <th style="width: 15%">Xếp loại</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>1</td>
+                        <td id="td-skkn-title" class="bold">Tên sáng kiến</td>
+                        <td>
+                          <span id="td-skkn-author" class="bold">Nguyễn Văn A</span><br>
+                          Chức vụ: <span id="td-skkn-job">Giáo viên</span><br>
+                          Đơn vị: <span id="td-skkn-unit">Trường...</span>
+                        </td>
+                        <td>
+                          <div class="sum-details-list">
+                            <p><strong>- Lĩnh vực:</strong> <span id="sum-td-field">...</span></p>
+                            <p><strong>- Nội dung sáng kiến:</strong> <span id="sum-td-core">...</span></p>
+                            <p><strong>- Phạm vi áp dụng, khả năng phổ biến:</strong> <span id="sum-td-scope">...</span></p>
+                            <p><strong>- Thời điểm áp dụng:</strong> <span id="sum-td-time">...</span></p>
+                            <p><strong>- Hiệu quả mang lại:</strong> <span id="sum-td-efficiency">...</span></p>
+                          </div>
+                        </td>
+                        <td class="center bold text-primary" id="td-skkn-grade">A/B</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Slide Deck Preview -->
+                <div class="slide-deck-preview">
+                  <h3>Cấu trúc slide thuyết trình được thiết kế (8 Slide)</h3>
+                  <div class="slide-grid" id="slide-preview-grid">
+                    <!-- Cards representing slides -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Wiki -->
+        <section id="tab-wiki" class="tab-pane">
+          <div class="pane-header">
+            <h2>Tra cứu Quy chế & Biểu điểm Đắk Lắk</h2>
+            <p>Thông tin chính thống trích xuất từ Quy chế đánh giá sáng kiến ngành Giáo dục tỉnh Đắk Lắk.</p>
+          </div>
+
+          <div class="pane-body">
+            <div class="wiki-container">
+              <div class="wiki-section">
+                <h3>1. Điều kiện để công nhận sáng kiến (Điều 3)</h3>
+                <div class="wiki-card-grid">
+                  <div class="wiki-card">
+                    <h4>✨ Tính mới</h4>
+                    <p>Không trùng với giải pháp của người khác đã được áp dụng hoặc áp dụng thử; không trùng với nội dung sáng kiến đã được công nhận trong các năm trước.</p>
+                  </div>
+                  <div class="wiki-card">
+                    <h4>🛠️ Tính khả thi</h4>
+                    <p>Đã được áp dụng hoặc áp dụng thử trong phạm vi đơn vị, cơ sở giáo dục hoặc có khả năng áp dụng rộng rãi trong toàn ngành Giáo dục và Đào tạo Đắk Lắk.</p>
+                  </div>
+                  <div class="wiki-card">
+                    <h4>📈 Tính hiệu quả</h4>
+                    <p>Mang lại hiệu quả rõ rệt trong dạy học, giáo dục học sinh và trong công tác quản lý giáo dục.</p>
+                  </div>
+                  <div class="wiki-card">
+                    <h4>💼 Tính phù hợp</h4>
+                    <p>Nội dung sáng kiến phải hoàn toàn phù hợp với nhiệm vụ công tác được giao của tác giả có sáng kiến.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wiki-section">
+                <h3>2. Thang điểm & Cách xếp loại (Phụ lục 2)</h3>
+                <p>Tổng điểm tối đa là **100 điểm**, được đánh giá qua 3 Tiêu chuẩn chính:</p>
+                
+                <table class="table-wiki-rubric">
+                  <thead>
+                    <tr>
+                      <th>Tiêu chuẩn / Tiêu chí đánh giá</th>
+                      <th class="center">Điểm tối đa</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="row-header">
+                      <td>TIÊU CHUẨN 1: Tính khoa học, sư phạm</td>
+                      <td class="center bold">20 đ</td>
+                    </tr>
+                    <tr>
+                      <td>• Tiêu chí 1: Đảm bảo tính chính xác, khoa học, quan điểm tư tưởng</td>
+                      <td class="center">5 đ</td>
+                    </tr>
+                    <tr>
+                      <td>• Tiêu chí 2: Luận cứ, luận chứng đúng, đủ, bố cục hợp lý</td>
+                      <td class="center">5 đ</td>
+                    </tr>
+                    <tr>
+                      <td>• Tiêu chí 3: Trình bày mạch lạc, đúng văn phong khoa học, không sai sót khái niệm, câu từ</td>
+                      <td class="center">5 đ</td>
+                    </tr>
+                    <tr>
+                      <td>• Tiêu chí 4: Sử dụng kết hợp các phương pháp phù hợp đặc trưng bộ môn/lĩnh vực chuyên môn</td>
+                      <td class="center">5 đ</td>
+                    </tr>
+
+                    <tr class="row-header">
+                      <td>TIÊU CHUẨN 2: Tính mới, tính sáng tạo</td>
+                      <td class="center bold">50 đ</td>
+                    </tr>
+                    <tr>
+                      <td>• Tiêu chí 1: Thể hiện rõ đối tượng, nội dung và hình thức nghiên cứu mới</td>
+                      <td class="center">10 đ</td>
+                    </tr>
+                    <tr>
+                      <td>• Tiêu chí 2: Đánh giá đúng đối tượng, lý giải đúng vấn đề, chỉ rõ hạn chế của cách làm cũ</td>
+                      <td class="center">10 đ</td>
+                    </tr>
+                    <tr>
+                      <td>• Tiêu chí 3: Có hướng hoặc phương pháp nghiên cứu mới, tìm được giải pháp, quy trình mới</td>
+                      <td class="center">20 đ</td>
+                    </tr>
+                    <tr>
+                      <td>• Tiêu chí 4: Vận dụng vào công việc của bản thân mang lại hiệu quả cao hơn các tài liệu cũ</td>
+                      <td class="center">10 đ</td>
+                    </tr>
+
+                    <tr class="row-header">
+                      <td>TIÊU CHUẨN 3: Tính hiệu quả, thực tiễn</td>
+                      <td class="center bold">30 đ</td>
+                    </tr>
+                    <tr>
+                      <td>• Tiêu chí 1: Các giải pháp mang lại hiệu quả hơn trước, giải quyết vấn đề có tính thuyết phục cao</td>
+                      <td class="center">15 đ</td>
+                    </tr>
+                    <tr>
+                      <td>• Tiêu chí 2: Khả năng áp dụng ở nhiều đối tượng, nhiều nơi trong điều kiện cho phép; ứng dụng rộng rãi</td>
+                      <td class="center">15 đ</td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div class="wiki-grading-box">
+                  <h4>Quy tắc xếp loại:</h4>
+                  <ul>
+                    <li><strong class="grade-a-text">Loại A (Tốt)</strong>: Đạt từ **85 đến 100 điểm**, trong đó điểm **Tiêu chuẩn 2 phải đạt từ 40 điểm trở lên**.</li>
+                    <li><strong class="grade-b-text">Loại B (Khá)</strong>: Đạt từ **75 điểm đến 84 điểm**.</li>
+                    <li><strong class="grade-c-text">Loại C (Trung bình)</strong>: Đạt từ **60 điểm đến 74 điểm**.</li>
+                    <li><strong>Không xếp loại</strong>: Đạt dưới **60 điểm**.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="wiki-section">
+                <h3>3. Yêu cầu về cấu trúc và hình thức (Phụ lục 1)</h3>
+                <ul class="wiki-list">
+                  <li><strong>Hình thức trình bày:</strong> Biên soạn trên khổ giấy A4, font chữ Times New Roman, cỡ chữ 14. Số lượng trang từ <strong>14 đến không quá 40 trang</strong> (không tính trang bìa).</li>
+                  <li><strong>Phần mở đầu:</strong> Lý do chọn đề tài, mục tiêu nhiệm vụ, đối tượng phạm vi nghiên cứu, giới hạn đề tài, phương pháp nghiên cứu.</li>
+                  <li><strong>Phần nội dung:</strong> Cơ sở lý luận (ngắn gọn), Thực trạng vấn đề (số liệu cụ thể), Các giải pháp đổi mới (trình bày theo từng mục 3.1, 3.2, 3.3... gồm Tên giải pháp, Mục tiêu, Nội dung, Cách thực hiện, Điều kiện thực hiện), Kết quả khảo nghiệm (thước đo hiệu quả có số liệu minh họa định tính/định lượng).</li>
+                  <li><strong>Phần kết luận, kiến nghị:</strong> Kết luận khái quát ngắn gọn (không số liệu), kiến nghị đề xuất từ đề tài, Tài liệu tham khảo ở trang cuối.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Settings Modal (API Key & Model Setup) -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Cài đặt Kết nối Gemini AI</h3>
+        <button class="btn-close-modal" id="btn-close-settings">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="alert-message warning" id="settings-modal-alert">
+          <strong>Chưa thiết lập:</strong> Bạn cần nhập API Key để sử dụng các tính năng thông minh của ứng dụng.
+        </div>
+
+        <div class="form-group">
+          <label for="settings-api-key">Gemini API Key</label>
+          <input type="password" id="settings-api-key" placeholder="Nhập AI Studio API Key (AIzaSy...)" required>
+          <p class="help-text">Nhận API Key miễn phí tại <a href="https://aistudio.google.com/api-keys" target="_blank">Google AI Studio</a>. Key của bạn được lưu an toàn trực tiếp trên trình duyệt của bạn (localStorage).</p>
+        </div>
+
+        <div class="form-group">
+          <label>Lựa chọn AI Model mặc định</label>
+          <div class="model-cards-grid">
+            <div class="model-card active" data-model="gemini-3-flash-preview">
+              <div class="model-card-header">
+                <span class="model-title">gemini-3-flash-preview</span>
+                <span class="badge badge-default">Mặc định</span>
+              </div>
+              <p class="model-desc">Tốc độ cực nhanh, tối ưu chi phí, hiệu năng tốt cho việc phân tích và tóm tắt văn bản thông thường.</p>
+            </div>
+            
+            <div class="model-card" data-model="gemini-3-pro-preview">
+              <div class="model-card-header">
+                <span class="model-title">gemini-3-pro-preview</span>
+                <span class="badge badge-pro">Chuyên nghiệp</span>
+              </div>
+              <p class="model-desc">Tư duy lập luận vượt trội, viết văn phong sư phạm trôi chảy, phân tích lỗi cực kỳ sâu sắc.</p>
+            </div>
+
+            <div class="model-card" data-model="gemini-2.5-flash">
+              <div class="model-card-header">
+                <span class="model-title">gemini-2.5-flash</span>
+                <span class="badge badge-fallback">Dự phòng</span>
+              </div>
+              <p class="model-desc">Phiên bản ổn định cao, tốc độ phản hồi cực kỳ nhanh chóng.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="btn-test-connection">Kiểm tra kết nối</button>
+          <button class="btn btn-primary" id="btn-save-settings">Lưu cấu hình</button>
+        </div>
+        
+        <div class="connection-status-log hidden" id="connection-status-log">
+          <span class="status-icon">⏳</span> <span class="status-msg">Đang kiểm tra...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Third party scripts (CDN) for docx and pptxgenjs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+
+  <!-- Application Logic -->
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
